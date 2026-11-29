@@ -19,13 +19,26 @@ app.get('/', (req, res) => {
 app.use(express.static(__dirname));
 
 app.get('/live-stream', (req, res) => {
-  res.setHeader('Content-Type', 'audio/mpeg');
-  res.setHeader('Cache-Control', 'no-cache, no-store');
-  https.get('https://gocast.fm', (streamRes) => {
-    streamRes.pipe(res);
-  }).on('error', () => {
-    res.status(502).end();
-  });
+  const fetchStream = (targetUrl) => {
+    const mod = targetUrl.startsWith('https') ? https : http;
+    mod.get(targetUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        'Accept': '*/*'
+      }
+    }, (streamRes) => {
+      if (streamRes.statusCode >= 300 && streamRes.statusCode < 400 && streamRes.headers.location) {
+        return fetchStream(streamRes.headers.location);
+      }
+      res.setHeader('Content-Type', streamRes.headers['content-type'] || 'audio/mpeg');
+      res.setHeader('Cache-Control', 'no-cache, no-store');
+      streamRes.pipe(res);
+    }).on('error', (err) => {
+      console.error('Errore stream:', err.message);
+      res.status(502).end();
+    });
+  };
+  fetchStream('https://icecast.gocast.fm/stream/cre-attivi-on-air');
 });
 
 
