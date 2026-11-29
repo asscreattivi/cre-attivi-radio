@@ -14,15 +14,20 @@ const btnPlay = document.getElementById('btnPlay');
 const statusText = document.getElementById('playerStatus');
 let isPlaying = false;
 
+const iconPlay = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><polygon points="6,4 20,12 6,20"/></svg>';
+const iconPause = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+
+btnPlay.innerHTML = iconPlay;
+
 btnPlay.onclick = () => {
   if (!isPlaying) {
     statusText.textContent = "Connessione allo stream...";
-    audio.src = "https://icecast.gocast.fm/stream/cre-attivi-on-air";
+    audio.src = "https://gocast.fm";
     audio.play().then(() => {
       isPlaying = true;
-      btnPlay.textContent = "&#9654;&#xFE0E";
+      btnPlay.innerHTML = iconPause;
       btnPlay.classList.add('playing');
-      statusText.textContent = "&#9654;&#xFE0E;"´ In ascolto live";
+      statusText.textContent = "In ascolto live";
     }).catch(() => {
       statusText.textContent = "Stream offline o errore connessione.";
     });
@@ -30,7 +35,7 @@ btnPlay.onclick = () => {
     audio.pause();
     audio.src = "";
     isPlaying = false;
-    btnPlay.textContent = "â–¶";
+    btnPlay.innerHTML = iconPlay;
     btnPlay.classList.remove('playing');
     statusText.textContent = "In pausa";
   }
@@ -38,8 +43,8 @@ btnPlay.onclick = () => {
 
 document.getElementById('volSlider').oninput = (e) => { audio.volume = e.target.value; };
 
-const giorni = ['domenica', 'lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato'];
-const nomiGiorni = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+const giorni = new Array('domenica', 'lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato');
+const nomiGiorni = new Array('Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab');
 const ordineGiorni = new Array(1, 2, 3, 4, 5, 6, 0);
 let palinsestoData = {};
 let selectedDay = giorni[new Date().getDay()];
@@ -98,7 +103,7 @@ function renderSchedule(day) {
     div.className = 'prog-card' + (activeNow ? ' on-air' : '');
     div.innerHTML = `
       <div>
-        <div class="prog-time">${item.inizio} - ${item.fine} ${activeNow ? 'â€¢ ðŸ”´ IN ONDA ORA' : ''}</div>
+        <div class="prog-time">${item.inizio} - ${item.fine} ${activeNow ? '• IN ONDA ORA' : ''}</div>
         <div class="prog-title">${item.programma}</div>
         <div class="prog-speaker">Con ${item.speaker}</div>
       </div>
