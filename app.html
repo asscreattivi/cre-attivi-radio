@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cre-Attivi On Air - App Ufficiale</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#e63946">
+  <style>
+    :root { --bg: #121214; --card: #1e1e24; --accent: #e63946; --green: #00e676; --text: #f8f9fa; --muted: #9ca3af; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    header { background: var(--card); padding: 15px; text-align: center; border-bottom: 1px solid #2d2d35; }
+    header h1 { font-size: 1.2rem; letter-spacing: 0.5px; color: #fff; }
+    .live-badge { display: inline-block; background: var(--accent); color: #fff; font-size: 0.7rem; font-weight: bold; padding: 2px 8px; border-radius: 12px; margin-top: 4px; }
+    main { flex: 1; overflow-y: auto; padding: 15px; padding-bottom: 150px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .player-card { background: linear-gradient(145deg, #23232b, #19191f); border-radius: 16px; padding: 25px 20px; text-align: center; border: 1px solid #333; margin-bottom: 20px; }
+    .radio-logo { width: 90px; height: 90px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 2.5rem; box-shadow: 0 8px 20px rgba(230, 57, 70, 0.35); }
+    .play-btn { background: var(--green); color: #000; border: none; width: 68px; height: 68px; border-radius: 50%; font-size: 1.6rem; font-weight: bold; cursor: pointer; margin: 15px 0; box-shadow: 0 4px 15px rgba(0, 230, 118, 0.3); }
+    .play-btn.playing { background: var(--accent); color: #fff; }
+    .volume-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; color: var(--muted); }
+    input[type="range"] { width: 60%; accent-color: var(--green); }
+    .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+    .social-btn { background: var(--card); border: 1px solid #333; color: #fff; padding: 12px; border-radius: 10px; text-align: center; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+    .day-selector { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 10px; margin-bottom: 12px; }
+    .day-btn { background: var(--card); border: 1px solid #333; color: var(--muted); padding: 7px 12px; border-radius: 20px; font-size: 0.8rem; white-space: nowrap; cursor: pointer; }
+    .day-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: bold; }
+    .prog-card { background: var(--card); padding: 12px 15px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #444; display: flex; justify-content: space-between; align-items: center; }
+    .prog-card.on-air { border-left-color: var(--green); background: #1d2b24; }
+    .prog-time { font-size: 0.8rem; color: var(--green); font-weight: bold; }
+    .prog-title { font-size: 1rem; font-weight: bold; margin: 3px 0; }
+    .prog-speaker { font-size: 0.8rem; color: var(--muted); }
+    .chat-box { background: var(--card); border-radius: 12px; height: 52vh; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #333; margin-bottom: 10px; }
+    .msg { background: #2a2a33; padding: 8px 12px; border-radius: 10px; max-width: 85%; font-size: 0.9rem; }
+    .msg.studio { background: #3b1d22; border: 1px solid var(--accent); align-self: flex-end; }
+    .msg-author { font-size: 0.72rem; font-weight: bold; color: var(--green); margin-bottom: 2px; }
+    .msg.studio .msg-author { color: #ff8fa3; }
+    .chat-input-area { display: flex; gap: 6px; }
+    .chat-input-area input { background: var(--card); border: 1px solid #333; color: #fff; padding: 10px; border-radius: 8px; font-size: 0.9rem; }
+    #chatName { width: 32%; }
+    #chatText { flex: 1; }
+    #btnSendChat { background: var(--accent); color: #fff; border: none; padding: 0 15px; border-radius: 8px; font-weight: bold; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; border-top: 1px solid #2d2d35; height: 65px; }
+    .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); font-size: 0.75rem; cursor: pointer; gap: 4px; }
+    .nav-item.active { color: var(--accent); font-weight: bold; }
+    .nav-icon { font-size: 1.3rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📻 Cre-Attivi On Air</h1>
+    <span class="live-badge">STREAMING LIVE</span>
+  </header>
+  <main>
+    <div id="tab-radio" class="tab-content active">
+      <div class="player-card">
+        <div class="radio-logo">🎙️</div>
+        <h2 id="currentProgramTitle">Cre-Attivi On Air</h2>
+        <p id="currentProgramSpeaker" style="color: var(--muted); font-size: 0.85rem; margin-top: 4px;">La tua musica, la tua voce</p>
+        <button id="btnPlay" class="play-btn">▶</button>
+        <div id="playerStatus" style="font-size: 0.8rem; color: var(--muted);">Premi Play per ascoltare</div>
+        <div class="volume-row">
+          <span>🔈</span>
+          <input type="range" id="volSlider" min="0" max="1" step="0.05" value="1">
+          <span>🔊</span>
+        </div>
+      </div>
+      <h3 style="font-size: 0.95rem; color: var(--muted); margin-bottom: 8px;">Seguici e Contattaci</h3>
+      <div class="social-grid">
+        <button class="social-btn" onclick="alert('Link WhatsApp in arrivo!')">💬 WhatsApp Diretta</button>
+        <button class="social-btn" onclick="alert('Link Instagram in arrivo!')">📸 Instagram</button>
+        <button class="social-btn" onclick="alert('Link Facebook in arrivo!')">📘 Facebook</button>
+        <button class="social-btn" onclick="alert('Sito Web in arrivo!')">🌐 Sito Web</button>
+      </div>
+    </div>
+    <div id="tab-palinsesto" class="tab-content">
+      <div class="day-selector" id="daySelector"></div>
+      <div id="scheduleList">Caricamento palinsesto...</div>
+    </div>
+    <div id="tab-chat" class="tab-content">
+      <div class="chat-box" id="chatBox">
+        <div class="msg studio">
+          <div class="msg-author">🎙️ Regia Cre-Attivi</div>
+          <div>Benvenuto nella chat ufficiale! Scrivici qui per dedicare una canzone o intervenire in diretta.</div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chatName" placeholder="Tuo nome">
+        <input type="text" id="chatText" placeholder="Scrivi messaggio...">
+        <button id="btnSendChat">Invia</button>
+      </div>
+    </div>
+  </main>
+  <nav>
+    <div class="nav-item active" id="nav-radio">
+      <span class="nav-icon">🎧</span><span>Ascolta</span>
+    </div>
+    <div class="nav-item" id="nav-palinsesto">
+      <span class="nav-icon">📅</span><span>Palinsesto</span>
+    </div>
+    <div class="nav-item" id="nav-chat">
+      <span class="nav-icon">💬</span><span>Chat Live</span>
+    </div>
+  </nav>
+  <audio id="streamAudio" preload="none"></audio>
+  <script src="/app.js?v=2"></script>
+</body>
+</html>
