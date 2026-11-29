@@ -20,9 +20,9 @@ btnPlay.onclick = () => {
     audio.src = "https://icecast.gocast.fm/stream/cre-attivi-on-air";
     audio.play().then(() => {
       isPlaying = true;
-      btnPlay.textContent = "â¸";
+      btnPlay.textContent = "&#9654;&#xFE0E";
       btnPlay.classList.add('playing');
-      statusText.textContent = "ðŸ”´ In ascolto live";
+      statusText.textContent = "&#9654;&#xFE0E;"´ In ascolto live";
     }).catch(() => {
       statusText.textContent = "Stream offline o errore connessione.";
     });
