@@ -18,6 +18,16 @@ app.get('/', (req, res) => {
 
 app.use(express.static(__dirname));
 
+app.get('/live-stream', (req, res) => {
+  res.setHeader('Content-Type', 'audio/mpeg');
+  res.setHeader('Cache-Control', 'no-cache, no-store');
+  https.get('https://gocast.fm', (streamRes) => {
+    streamRes.pipe(res);
+  }).on('error', () => {
+    res.status(502).end();
+  });
+});
+
 
 const palinsestoPath = path.join(__dirname, 'palinsesto.json');
 

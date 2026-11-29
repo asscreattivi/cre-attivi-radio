@@ -22,7 +22,7 @@ btnPlay.innerHTML = iconPlay;
 btnPlay.onclick = () => {
   if (!isPlaying) {
     statusText.textContent = "Connessione allo stream...";
-    audio.src = "https://gocast.fm";
+    audio.src = "/live-stream?t=" + Date.now();
     audio.play().then(() => {
       isPlaying = true;
       btnPlay.innerHTML = iconPause;
