@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>La Mia Regia Radio IA</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #121212; color: #fff; max-width: 1380px; margin: 15px auto; padding: 0 15px; }
+    .dashboard { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 15px; align-items: start; }
+    @media (max-width: 950px) { .dashboard { grid-template-columns: 1fr; } }
+    .box { background: #1e1e24; padding: 15px; border-radius: 10px; margin-bottom: 12px; border: 1px solid #333; }
+    h2 { margin: 0 0 10px 0; font-size: 15px; color: #4db8ff; text-transform: uppercase; letter-spacing: 0.5px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+    input[type="text"], input[type="password"], select, textarea { width: 100%; padding: 7px; border-radius: 5px; border: 1px solid #444; background: #2a2a2a; color: #fff; box-sizing: border-box; font-family: inherit; font-size: 13px; }
+    button { padding: 9px 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .action-row { display: flex; gap: 8px; margin-top: 8px; }
+    #btnOnAir { background: #e63946; color: #fff; flex: 1; font-size: 14px; }
+    #btnOnAir.live { background: #2a9d8f; }
+    #btnRecOnly { background: #d97706; color: #fff; flex: 1; font-size: 14px; }
+    #btnRecOnly.recording { background: #2a9d8f; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    #btnTalk { background: #f4a261; color: #000; width: 100%; font-size: 14px; margin-top: 6px; }
+    #btnTalk.active { background: #e76f51; color: #fff; }
+    .jingle-btn { background: #3a86ff; color: #fff; margin-left: 5px; padding: 6px 10px; }
+    .stop-btn { background: #555; color: #fff; margin-left: 3px; padding: 6px 10px; }
+    .row { display: flex; align-items: center; justify-content: space-between; margin: 6px 0; font-size: 13px; }
+    input[type="range"] { width: 65%; }
+    #status { font-weight: bold; color: #aaa; margin-top: 6px; text-align: center; font-size: 13px; }
+    #recStatus { font-size: 12px; color: #f4a261; text-align: center; margin-top: 3px; }
+    #playlistBox { list-style: none; padding: 0; margin: 6px 0; max-height: 120px; overflow-y: auto; background: #151515; border-radius: 6px; border: 1px solid #333; }
+    #playlistBox li { padding: 5px 9px; border-bottom: 1px solid #262626; cursor: pointer; font-size: 12px; }
+    #playlistBox li.playing { background: #1b4332; color: #74c69d; font-weight: bold; }
+    iframe { width: 100%; height: 240px; border: 1px solid #444; border-radius: 8px; margin-top: 8px; background: #000; }
+    .vu-container { margin-top: 8px; background: #121212; padding: 8px; border-radius: 6px; border: 1px solid #333; }
+    .vu-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 11px; color: #aaa; }
+    .vu-row:last-child { margin-bottom: 0; }
+    .vu-label { width: 65px; font-weight: bold; }
+    .vu-track { flex: 1; height: 10px; background: #222; border-radius: 4px; overflow: hidden; position: relative; }
+    .vu-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00e676 0%, #00e676 65%, #ffea00 85%, #ff1744 100%); transition: width 0.05s linear; }
+    #regiaChatBox { height: 150px; overflow-y: auto; background: #121212; border: 1px solid #333; border-radius: 6px; padding: 8px; font-size: 12px; margin-bottom: 6px; }
+    .chat-line { margin-bottom: 5px; padding: 4px 6px; border-radius: 4px; background: #1e1e24; }
+    .chat-line.studio { background: #2b1d24; border-left: 3px solid #e63946; }
+    #regiaScheduleList { list-style: none; padding: 0; margin: 8px 0 0 0; max-height: 140px; overflow-y: auto; background: #121212; border-radius: 6px; border: 1px solid #333; }
+    #regiaScheduleList li { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-bottom: 1px solid #222; font-size: 12px; }
+  </style>
+</head>
+<body>
+<div class="dashboard">
+  <div class="col-left">
+    <div class="box">
+      <h2>1. Trasmissione Live o Differita (MP3)</h2>
+      <div class="grid-3">
+        <input type="text" id="host" placeholder="Host (es. ingest.gocast.fm)">
+        <input type="text" id="port" placeholder="Porta (8010)">
+        <input type="text" id="mount" placeholder="Mount (/stream)" value="/stream">
+      </div>
+      <div class="grid" style="margin-top:7px;">
+        <input type="text" id="username" placeholder="Username" value="source">
+        <input type="password" id="password" placeholder="Password Source">
+      </div>
+      <div class="action-row">
+        <button id="btnOnAir">🔴 VAI IN ONDA (Live + Registra)</button>
+        <button id="btnRecOnly">⏺️ REGISTRA PUNTATA (Offline)</button>
+      </div>
+      <div id="status">Stato: Offline</div>
+      <div id="recStatus"></div>
+      <button id="btnOpenRec" style="background:#3a86ff; color:#fff; width:100%; margin-top:8px; padding:6px;">📂 Apri Cartella Registrazioni</button>
+
+
+      <div class="vu-container">
+        <div class="vu-row"><span class="vu-label">🎤 MIC:</span><div class="vu-track"><div class="vu-bar" id="vuMic"></div></div></div>
+        <div class="vu-row"><span class="vu-label">📡 ONDA:</span><div class="vu-track"><div class="vu-bar" id="vuMaster"></div></div></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>2. Microfono, Effetti & Speaker I.A.</h2>
+<div class="row">
+  <label>Sorgente Mic:</label>
+  <select id="micSelect" style="width: 65%;"><option value="">Microfono Predefinito</option></select>
+</div>
+
+      <div class="row"><label>Volume Mic:</label><input type="range" id="micVol" min="0" max="1.5" step="0.05" value="1"></div>
+      <div class="row">
+        <label>Effetto Voce:</label>
+        <select id="voiceFx" style="width: 65%;">
+          <option value="none">🎙️ Normale (Pulito)</option>
+          <option value="radio">📻 Voce Radio FM (Calda + Compressore)</option>
+          <option value="megaphone">📢 Megafono / Radio AM</option>
+          <option value="echo">🏟️ Eco / Studio Grande</option>
+        </select>
+      </div>
+      <button id="btnTalk">🎙️ ATTIVA MICROFONO (Abbassa Musica)</button>
+      <hr style="border-color:#333; margin: 10px 0;">
+      <div class="grid">
+        <select id="aiEngine">
+          <option value="elevenlabs">🤖 ElevenLabs (Studio Pro)</option>
+          <option value="browser">🌐 Browser (Gratis)</option>
+        </select>
+        <input type="password" id="elApiKey" placeholder="API Key ElevenLabs (sk_...)">
+      </div>
+      <textarea id="aiText" rows="2" style="margin-top:6px;" placeholder="Testo per lo speaker IA..."></textarea>
+      <div class="grid" style="margin-top:6px;">
+        <select id="aiVoice"></select>
+        <div style="display:flex; gap:5px;">
+          <button id="btnSpeakAi" style="background:#06d6a0; color:#000; flex:1;">🗣️ LEGGI IN ONDA</button>
+          <button id="btnStopAi" style="background:#555; color:#fff;">⏹ Stop</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>3. Playlist Musicale & Jingle</h2>
+      <input type="file" id="musicFiles" accept="audio/*" multiple style="font-size:12px;">
+      <ul id="playlistBox"><li style="color:#777;">Seleziona uno o più brani MP3...</li></ul>
+      <audio id="musicPlayer" controls style="width: 100%; height: 36px;"></audio>
+      <div style="display:flex; gap:6px; margin-top:5px;">
+        <button id="btnPrev" style="background:#333; color:#fff; flex:1; padding:6px;">⏮️ Prec</button>
+        <button id="btnNext" style="background:#333; color:#fff; flex:1; padding:6px;">⏭️ Succ</button>
+      </div>
+      <div class="row"><label>Volume Musica:</label><input type="range" id="musicVol" min="0" max="1" step="0.05" value="0.8"></div>
+      <hr style="border-color:#333; margin: 8px 0;">
+      <div style="font-size:12px; margin-bottom:5px;">Jingle 1: <input type="file" id="j1File" accept="audio/*" style="width:170px;"><button class="jingle-btn" id="playJ1">▶</button><button class="stop-btn" id="stopJ1">⏹</button></div>
+      <div style="font-size:12px;">Jingle 2: <input type="file" id="j2File" accept="audio/*" style="width:170px;"><button class="jingle-btn" id="playJ2">▶</button><button class="stop-btn" id="stopJ2">⏹</button></div>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <div class="box">
+      <h2>4. Ospiti in Diretta (Stanza VDO.Ninja)</h2>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="vdoUrl" placeholder="Incolla link stanza VDO.Ninja">
+        <button id="btnLoadVdo" style="background:#3a86ff; color:#fff; white-space:nowrap;">Carica</button>
+      </div>
+      <div class="row"><label>Volume Ospite:</label><input type="range" id="guestVol" min="0" max="1.5" step="0.05" value="1"></div>
+      <button id="btnCaptureGuest" style="background:#8338ec; color:#fff; width:100%;">🔊 COLLEGA AUDIO STANZA ALLA REGIA</button>
+      <iframe id="vdoFrame" allow="camera;microphone;fullscreen;display-capture;autoplay"></iframe>
+    </div>
+
+    <div class="box">
+      <h2>5. Chat Ascoltatori in Diretta</h2>
+      <div id="regiaChatBox">
+        <div class="chat-line studio"><strong>🎙️ Studio:</strong> Chat attiva. I messaggi dall'app appariranno qui.</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="regiaChatInput" placeholder="Rispondi agli ascoltatori...">
+        <button id="btnRegiaSendChat" style="background:#e63946; color:#fff;">Invia</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>6. Editor Palinsesto (Aggiorna App)</h2>
+      <div class="grid-3" style="margin-bottom:6px;">
+        <select id="schedDay">
+          <option value="lunedi">Lunedì</option>
+          <option value="martedi">Martedì</option>
+          <option value="mercoledi">Mercoledì</option>
+          <option value="giovedi">Giovedì</option>
+          <option value="venerdi">Venerdì</option>
+          <option value="sabato">Sabato</option>
+          <option value="domenica">Domenica</option>
+        </select>
+        <input type="text" id="schedStart" placeholder="Inizio (es. 09:00)">
+        <input type="text" id="schedEnd" placeholder="Fine (es. 11:00)">
+      </div>
+      <div class="grid" style="margin-bottom:6px;">
+        <input type="text" id="schedTitle" placeholder="Nome Programma">
+        <input type="text" id="schedSpeaker" placeholder="Nome Speaker">
+      </div>
+      <button id="btnAddSched" style="background:#06d6a0; color:#000; width:100%;">➕ Aggiungi e Salva Palinsesto</button>
+      <ul id="regiaScheduleList"></ul>
+    </div>
+  </div>
+</div>
+<script src="/regia.js"></script>
+</body>
+</html>
