@@ -17,7 +17,9 @@
     .tab-content { display: none; }
     .tab-content.active { display: block; }
     .player-card { background: linear-gradient(145deg, #23232b, #19191f); border-radius: 16px; padding: 25px 20px; text-align: center; border: 1px solid #333; margin-bottom: 20px; }
-    .radio-logo { width: 90px; height: 90px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 2.5rem; box-shadow: 0 8px 20px rgba(230, 57, 70, 0.35); }
+	.radio-logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.credits { text-align: center; font-size: 0.72rem; color: var(--muted); margin-top: 22px; opacity: 0.75; }
+
     .play-btn { background: var(--green); color: #000; border: none; width: 68px; height: 68px; border-radius: 50%; font-size: 1.6rem; font-weight: bold; cursor: pointer; margin: 15px 0; box-shadow: 0 4px 15px rgba(0, 230, 118, 0.3); }
     .play-btn.playing { background: var(--accent); color: #fff; }
     .volume-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; color: var(--muted); }
@@ -56,7 +58,7 @@
   <main>
     <div id="tab-radio" class="tab-content active">
       <div class="player-card">
-        <div class="radio-logo">🎙️</div>
+        <div class="radio-logo"><img src="/logo.png" alt="Logo CreAttivi OnAir"></div>
         <h2 id="currentProgramTitle">Cre-Attivi On Air</h2>
         <p id="currentProgramSpeaker" style="color: var(--muted); font-size: 0.85rem; margin-top: 4px;">La tua musica, la tua voce</p>
 	<button id="btnPlay" class="play-btn">&#9654;&#xFE0E;</button>
