@@ -10,8 +10,24 @@ const app = express();
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
 
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'app.html'));
 app.use(express.static(__dirname));
-app.use(express.json());
+
+});
+
+app.get(['/regia', '/regia.html'], (req, res) => {
+  const auth = req.headers.authorization;
+  const pass = 'creattivi';
+  if (!auth || auth !== 'Basic ' + Buffer.from('admin:' + pass).toString('base64')) {
+    res.set('WWW-Authenticate', 'Basic realm="Area Riservata Regia"');
+    return res.status(401).send('Accesso riservato allo studio.');
+  }
+  res.sendFile(path.join(__dirname, 'regia.html'));
+});
+
+app.use(express.static(__dirname));
+
 
 const palinsestoPath = path.join(__dirname, 'palinsesto.json');
 
