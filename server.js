@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const http = require('http');
 const https = require('https');
 const WebSocket = require('ws');
@@ -188,6 +188,7 @@ wss.on('connection', (ws) => {
         }
 
         ffmpeg = spawn('ffmpeg', ffmpegArgs);
+        ffmpeg.stdin.on('error', () => {});
 
         ffmpeg.stderr.on('data', (chunk) => {
           const log = chunk.toString();
@@ -217,4 +218,5 @@ server.listen(PORT, () => {
   console.log(`App Ascoltatori su:     http://localhost:${PORT}/app.html`);
   console.log('====================================================');
 });
+
 
