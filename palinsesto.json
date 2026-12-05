@@ -1,70 +1,42 @@
 {
-  "lunedi": [
-    {
-      "inizio": "09:00",
-      "fine": "11:00",
-      "programma": "Buongiorno Cre-Attivi",
-      "speaker": "La Redazione"
-    },
-    {
-      "inizio": "17:00",
-      "fine": "19:00",
-      "programma": "Aperitivo in Musica",
-      "speaker": "Speaker IA"
-    }
-  ],
-  "martedi": [
-    {
-      "inizio": "15:00",
-      "fine": "17:00",
-      "programma": "Pomeriggio Hit",
-      "speaker": "Diretta Studio"
-    }
-  ],
-  "mercoledi": [
-    {
-      "inizio": "21:00",
-      "fine": "23:00",
-      "programma": "Special Night",
-      "speaker": "Ospiti in Studio"
-    }
-  ],
-  "giovedi": [
-    {
-      "inizio": "18:00",
-      "fine": "20:00",
-      "programma": "Classifiche & Novità",
-      "speaker": "La Redazione"
-    }
-  ],
+  "lunedi": [],
+  "martedi": [],
+  "mercoledi": [],
+  "giovedi": [],
   "venerdi": [
     {
+      "inizio": "20:30",
+      "fine": "21:30",
+      "programma": "Life of your device",
+      "speaker": "Ricky Dj"
+    },
+    {
       "inizio": "21:30",
-      "fine": "23:59",
-      "programma": "Venerdì Party",
-      "speaker": "DJ Set"
+      "fine": "22:00",
+      "programma": "Ci vuole un venerdi",
+      "speaker": "Achi, Samu e Ale"
     }
   ],
   "sabato": [
     {
-      "inizio": "10:00",
-      "fine": "12:00",
-      "programma": "Weekend Cre-Attivi",
-      "speaker": "La Redazione"
+      "inizio": "18:00",
+      "fine": "19:00",
+      "programma": "CRE-ATTIVI ON AIR",
+      "speaker": "Primo ospite"
+    },
+    {
+      "inizio": "21:00",
+      "fine": "22:00",
+      "programma": "CRE-ATTIVI ON AIR",
+      "speaker": "Secondo ospite"
     }
   ],
   "domenica": [
     {
-      "inizio": "16:00",
-      "fine": "18:00",
-      "programma": "Domenica Relax",
-      "speaker": "Selezione Musicale"
-    },
-    {
-      "inizio": "17:00",
-      "fine": "18:00",
-      "programma": "Dai Dai che è Domenica",
-      "speaker": "Achille e Melissa"
+      "inizio": "21:00",
+      "fine": "22:00",
+      "programma": "Dai dai che è domenica!",
+      "speaker": "Achi e Meli"
     }
   ]
 }
