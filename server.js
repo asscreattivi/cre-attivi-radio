@@ -21,7 +21,7 @@ app.use(express.static(__dirname));
 app.get('/live-stream', (req, res) => {
   const fetchStream = (targetUrl) => {
     const mod = targetUrl.startsWith('https') ? https : http;
-    mod.get(targetUrl, {
+    const reqStream = mod.get(targetUrl, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
         'Accept': '*/*'
@@ -30,33 +30,76 @@ app.get('/live-stream', (req, res) => {
       if (streamRes.statusCode >= 300 && streamRes.statusCode < 400 && streamRes.headers.location) {
         return fetchStream(streamRes.headers.location);
       }
-      res.setHeader('Content-Type', streamRes.headers['content-type'] || 'audio/mpeg');
-      res.setHeader('Cache-Control', 'no-cache, no-store');
+      if (streamRes.statusCode >= 400) {
+        return res.status(503).end();
+      }
+      let gotData = false;
+      const timer = setTimeout(() => {
+        if (!gotData) { streamRes.destroy(); if (!res.headersSent) res.status(503).end(); }
+      }, 8000);
+      streamRes.once('data', () => {
+        gotData = true;
+        clearTimeout(timer);
+        res.setHeader('Content-Type', streamRes.headers['content-type'] || 'audio/mpeg');
+        res.setHeader('Cache-Control', 'no-cache, no-store');
+      });
       streamRes.pipe(res);
-    }).on('error', (err) => {
-      console.error('Errore stream:', err.message);
-      res.status(502).end();
+      streamRes.on('error', () => { clearTimeout(timer); res.end(); });
     });
+    reqStream.on('error', () => { if (!res.headersSent) res.status(502).end(); });
   };
-  fetchStream('https://icecast.gocast.fm/stream/cre-attivi-on-air');
+  fetchStream('https://gocast.fm');
 });
 
 
 const palinsestoPath = path.join(__dirname, 'palinsesto.json');
 
 // --- API PALINSESTO ---
-app.get('/api/palinsesto', (req, res) => {
-  try {
-    if (!fs.existsSync(palinsestoPath)) {
-      fs.writeFileSync(palinsestoPath, JSON.stringify({
-        lunedi: [], martedi: [], mercoledi: [], giovedi: [], venerdi: [], sabato: [], domenica: []
-      }, null, 2));
-    }
-    const data = fs.readFileSync(palinsestoPath, 'utf8');
-    res.json(JSON.parse(data));
-  } catch (err) {
-    res.status(500).json({ error: 'Errore lettura palinsesto' });
+const GOOGLE_SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSv_JJulUa1jAXOoaLSQYD8Hxr0gB8XjX2YClSx93DmyOG-_S9hcozR_1lrManTbTJWWaVMQ6TEbHmu/pub?output=csv';
+
+function parseCsvLine(line) {
+  const res = [];
+  let cur = '', inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { inQuotes = !inQuotes; }
+    else if (ch === ',' && !inQuotes) { res.push(cur.trim()); cur = ''; }
+    else { cur += ch; }
   }
+  res.push(cur.trim());
+  return res;
+}
+
+app.get('/api/palinsesto', (req, res) => {
+  const fetchCsv = (url) => {
+    https.get(url, (resp) => {
+      if (resp.statusCode >= 300 && resp.statusCode < 400 && resp.headers.location) {
+        return fetchCsv(resp.headers.location);
+      }
+      let csv = '';
+      resp.on('data', chunk => csv += chunk);
+      resp.on('end', () => {
+        const result = { lunedi: [], martedi: [], mercoledi: [], giovedi: [], venerdi: [], sabato: [], domenica: [] };
+        const lines = csv.split(/\r?\n/).slice(1);
+        lines.forEach(line => {
+          if (!line.trim()) return;
+          const [giornoRaw, inizio, fine, programma, speaker] = parseCsvLine(line);
+          const giorno = (giornoRaw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          if (result[giorno]) {
+            result[giorno].push({ inizio: inizio || '', fine: fine || '', programma: programma || '', speaker: speaker || '' });
+          }
+        });
+        res.json(result);
+      });
+    }).on('error', () => {
+      try {
+        res.json(JSON.parse(fs.readFileSync(palinsestoPath, 'utf8')));
+      } catch (e) {
+        res.status(500).json({ error: 'Errore lettura palinsesto' });
+      }
+    });
+  };
+  fetchCsv(GOOGLE_SHEET_CSV);
 });
 
 app.post('/api/palinsesto', (req, res) => {
@@ -218,5 +261,7 @@ server.listen(PORT, () => {
   console.log(`App Ascoltatori su:     http://localhost:${PORT}/app.html`);
   console.log('====================================================');
 });
+
+
 
 

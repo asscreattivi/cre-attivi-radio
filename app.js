@@ -13,6 +13,17 @@ const audio = document.getElementById('streamAudio');
 const btnPlay = document.getElementById('btnPlay');
 const statusText = document.getElementById('playerStatus');
 let isPlaying = false;
+function setOfflineState(msg) {
+  audio.pause();
+  audio.src = "";
+  isPlaying = false;
+  btnPlay.innerHTML = iconPlay;
+  btnPlay.classList.remove('playing');
+  statusText.textContent = msg || "Radio attualmente spenta (Offline)";
+}
+
+audio.onerror = () => setOfflineState("Radio attualmente spenta (Offline)");
+audio.onended = () => setOfflineState("Trasmissione terminata (Radio spenta)");
 
 const iconPlay = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><polygon points="6,4 20,12 6,20"/></svg>';
 const iconPause = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
@@ -29,7 +40,7 @@ btnPlay.onclick = () => {
       btnPlay.classList.add('playing');
       statusText.textContent = "In ascolto live";
     }).catch(() => {
-      statusText.textContent = "Stream offline o errore connessione.";
+      statusText.textContent = "Radio attualmente spenta (Offline)";
     });
   } else {
     audio.pause();
@@ -158,3 +169,4 @@ document.getElementById('btnSendChat').onclick = () => {
   ws.send(JSON.stringify({ type: 'chat', author, text, isStudio: false }));
   document.getElementById('chatText').value = '';
 };
+
