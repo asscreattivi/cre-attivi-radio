@@ -19,7 +19,16 @@ app.get('/', (req, res) => {
 app.use(express.static(__dirname));
 
 app.get('/live-stream', (req, res) => {
-  const fetchStream = (targetUrl) => {
+  const urls = [
+    'https://gocast.fm',
+    'https://gocast.fm'
+  ];
+  const tryUrl = (idx) => {
+    if (idx >= urls.length) {
+      if (!res.headersSent) res.status(503).end();
+      return;
+    }
+    const targetUrl = urls[idx];
     const mod = targetUrl.startsWith('https') ? https : http;
     const reqStream = mod.get(targetUrl, {
       headers: {
@@ -28,27 +37,20 @@ app.get('/live-stream', (req, res) => {
       }
     }, (streamRes) => {
       if (streamRes.statusCode >= 300 && streamRes.statusCode < 400 && streamRes.headers.location) {
-        return fetchStream(streamRes.headers.location);
+        urls[idx] = streamRes.headers.location;
+        return tryUrl(idx);
       }
       if (streamRes.statusCode >= 400) {
-        return res.status(503).end();
+        return tryUrl(idx + 1);
       }
-      let gotData = false;
-      const timer = setTimeout(() => {
-        if (!gotData) { streamRes.destroy(); if (!res.headersSent) res.status(503).end(); }
-      }, 8000);
-      streamRes.once('data', () => {
-        gotData = true;
-        clearTimeout(timer);
-        res.setHeader('Content-Type', streamRes.headers['content-type'] || 'audio/mpeg');
-        res.setHeader('Cache-Control', 'no-cache, no-store');
-      });
+      res.setHeader('Content-Type', streamRes.headers['content-type'] || 'audio/mpeg');
+      res.setHeader('Cache-Control', 'no-cache, no-store');
       streamRes.pipe(res);
-      streamRes.on('error', () => { clearTimeout(timer); res.end(); });
+      streamRes.on('error', () => { if (!res.headersSent) res.end(); });
     });
-    reqStream.on('error', () => { if (!res.headersSent) res.status(502).end(); });
+    reqStream.on('error', () => tryUrl(idx + 1));
   };
-  fetchStream('https://gocast.fm');
+  tryUrl(0);
 });
 
 
@@ -261,6 +263,9 @@ server.listen(PORT, () => {
   console.log(`App Ascoltatori su:     http://localhost:${PORT}/app.html`);
   console.log('====================================================');
 });
+
+
+
 
 
 
