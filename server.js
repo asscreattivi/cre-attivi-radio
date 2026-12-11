@@ -19,9 +19,9 @@ app.get('/', (req, res) => {
 app.use(express.static(__dirname));
 
 app.get('/live-stream', (req, res) => {
-      const urls = [
-    'https://gocast.fm',
-    'https://gocast.fm'
+        const urls = [
+    'https://' + 'icecast.' + 'gocast.fm/stream/cre-attivi-on-air',
+    'https://' + 'stream.' + 'gocast.fm/cre-attivi-on-air'
   ];
   const tryUrl = (idx) => {
     if (idx >= urls.length) {
@@ -263,6 +263,7 @@ server.listen(PORT, () => {
   console.log(`App Ascoltatori su:     http://localhost:${PORT}/app.html`);
   console.log('====================================================');
 });
+
 
 
 
